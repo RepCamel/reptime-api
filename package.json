@@ -1,0 +1,16 @@
+{
+  "name": "reptime-api",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter api dev",
+    "start": "bun run --filter api start",
+    "typecheck": "bun run --filter '*' typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
