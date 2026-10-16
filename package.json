@@ -8,9 +8,17 @@
   "scripts": {
     "dev": "bun run --filter api dev",
     "start": "bun run --filter api start",
-    "typecheck": "bun run --filter '*' typecheck"
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "eslint . && knip",
+    "lint:fix": "eslint . --fix && knip --fix"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "eslint": "9",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "gts": "^7.0.0",
+    "knip": "^6.45.1",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.73.0"
   }
 }
