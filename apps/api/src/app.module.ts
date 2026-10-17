@@ -1,4 +1,7 @@
 import {Module} from '@nestjs/common';
+import {WordPressModule} from './wordpress/wordpress.module';
 
-@Module({imports: []})
+@Module({
+  imports: [WordPressModule],
+})
 export class AppModule {}
