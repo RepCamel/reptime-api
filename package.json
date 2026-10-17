@@ -10,7 +10,8 @@
     "start": "bun run --filter api start",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "eslint . && knip",
-    "lint:fix": "eslint . --fix && knip --fix"
+    "lint:fix": "eslint . --fix && knip --fix",
+    "test": "bun run --filter api test"
   },
   "devDependencies": {
     "eslint": "9",
