@@ -3,7 +3,7 @@ import {FORUMS, type Dealer, type Forum, type Link} from '@rt/shared';
 import {clean, load, must, text, ParseError, textOrNull, uniqueSlugs} from './html';
 
 function link(cell: HTMLElement | undefined): Link | null {
-  const a = cell?.querySelector('a.lk[href]');
+  const a = cell?.querySelector('a[href]');
   const url = a?.getAttribute('href');
   return a && url ? {url, label: text(a)} : null;
 }
