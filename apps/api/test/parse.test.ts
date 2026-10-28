@@ -1,6 +1,7 @@
-import {FORUMS} from '@rt/shared';
 import {expect, test, describe} from 'bun:test';
 import {parseDealers} from '../src/parse/dealers';
+import {parseRankings} from '../src/parse/rankings';
+import {MOVEMENT_TYPES, RANKING_TIERS, FORUMS} from '@rt/shared';
 
 const fixture = async (slug: string): Promise<string> =>
   (await Bun.file(new URL(`./fixtures/${slug}.json`, import.meta.url)).json()).content.rendered;
@@ -34,5 +35,29 @@ describe('dealers', async () => {
     const withAlias = dealers.filter(d => d.alias);
     expect(withAlias.length).toBeGreaterThan(0);
     for (const d of withAlias) expect(d.alias).not.toMatch(/[()]/);
+  });
+});
+
+describe('rankings', async () => {
+  const rankings = parseRankings(await fixture('who-make-the-best'));
+
+  test('parses the full data array with unique slugs', () => {
+    expect(rankings.length).toBeGreaterThan(200);
+    expect(new Set(rankings.map(r => r.slug)).size).toBe(rankings.length);
+  });
+
+  test('every entry is well formed', () => {
+    for (const r of rankings) {
+      expect(r.brand.length).toBeGreaterThan(0);
+      expect(r.model.length).toBeGreaterThan(0);
+      expect(r.factories.length).toBeGreaterThan(0);
+      expect(MOVEMENT_TYPES).toContain(r.movementType);
+      expect(RANKING_TIERS).toContain(r.tier);
+    }
+  });
+
+  test('classifies movements', () => {
+    const r = rankings.find(x => x.movement === '3235 Clone');
+    expect(r?.movementType).toBe('clone');
   });
 });
