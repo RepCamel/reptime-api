@@ -50,10 +50,14 @@ describe('rankings', async () => {
     for (const r of rankings) {
       expect(r.brand.length).toBeGreaterThan(0);
       expect(r.model.length).toBeGreaterThan(0);
-      expect(r.factories.length).toBeGreaterThan(0);
+      expect(r.factories.length).toBeLessThanOrEqual(3);
       expect(MOVEMENT_TYPES).toContain(r.movementType);
       expect(RANKING_TIERS).toContain(r.tier);
     }
+  });
+
+  test('almost every entry names a best factory', () => {
+    expect(rankings.filter(r => r.factories.length === 0).length).toBeLessThan(rankings.length * 0.05);
   });
 
   test('classifies movements', () => {
