@@ -2,7 +2,7 @@ import {matches, same} from '../common/search';
 import {parseRankings} from '../parse/rankings';
 import {Injectable, NotFoundException} from '@nestjs/common';
 import {WordPressService} from '../wordpress/wordpress.service';
-import type {Ranking, RankingQuery, Sourced} from '@rt/shared';
+import type {Brand, Ranking, RankingQuery, Sourced} from '@rt/shared';
 
 @Injectable()
 export class RankingsService {
@@ -26,6 +26,17 @@ export class RankingsService {
           matches(q.q, r.brand, r.model, r.reference, r.movement, r.note, ...r.factories),
       ),
     };
+  }
+
+  async brands(): Promise<Sourced<Brand[]>> {
+    const {source, data} = await this.all();
+    const brands = new Map<string, Brand>();
+    for (const r of data) {
+      const b = brands.get(r.brandSlug) ?? {slug: r.brandSlug, name: r.brand, count: 0};
+      b.count++;
+      brands.set(r.brandSlug, b);
+    }
+    return {source, data: [...brands.values()]};
   }
 
   async get(slug: string): Promise<Sourced<Ranking>> {
