@@ -1,6 +1,7 @@
 import {expect, test, describe} from 'bun:test';
 import {parseDealers} from '../src/parse/dealers';
 import {parseRankings} from '../src/parse/rankings';
+import {parseGlossary} from '../src/parse/glossary';
 import {MOVEMENT_TYPES, RANKING_TIERS, FORUMS} from '@rt/shared';
 
 const fixture = async (slug: string): Promise<string> =>
@@ -63,5 +64,27 @@ describe('rankings', async () => {
   test('classifies movements', () => {
     const r = rankings.find(x => x.movement === '3235 Clone');
     expect(r?.movementType).toBe('clone');
+  });
+});
+
+describe('glossary', async () => {
+  const categories = parseGlossary(await fixture('glossary'));
+  const terms = categories.flatMap(c => c.terms);
+
+  test('parses categories and terms', () => {
+    expect(categories.length).toBeGreaterThan(3);
+    expect(terms.length).toBeGreaterThan(20);
+    for (const t of terms) expect(t.definition.length).toBeGreaterThan(0);
+  });
+
+  test('decodes entities and splits variants', () => {
+    expect(categories.some(c => c.name.includes('&') && !c.name.includes('&amp;'))).toBe(true);
+    expect(terms.some(t => t.variants.length > 1)).toBe(true);
+  });
+
+  test('separates notes from definitions', () => {
+    const noted = terms.filter(t => t.note);
+    expect(noted.length).toBeGreaterThan(0);
+    for (const t of noted) expect(t.definition).not.toContain(t.note!);
   });
 });
