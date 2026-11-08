@@ -1,3 +1,4 @@
+import {slugify} from '../parse/html';
 import {matches, same} from '../common/search';
 import {parseGlossary} from '../parse/glossary';
 import {Injectable, NotFoundException} from '@nestjs/common';
@@ -24,7 +25,8 @@ export class GlossaryService {
   async get(term: string): Promise<Sourced<GlossaryTerm>> {
     const {source, data} = await this.all();
     const terms = data.flatMap(c => c.terms);
-    const found = terms.find(t => t.slug === term) ?? terms.find(t => same(t.term, term) || t.variants.some(v => same(v, term)));
+    const key = slugify(term);
+    const found = terms.find(t => t.slug === key) ?? terms.find(t => t.variants.some(v => same(v, term) || slugify(v) === key));
     if (!found) throw new NotFoundException(`No glossary term "${term}"`);
     return {source, data: found};
   }
