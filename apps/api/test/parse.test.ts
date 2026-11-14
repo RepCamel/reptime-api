@@ -2,6 +2,7 @@ import {expect, test, describe} from 'bun:test';
 import {parseDealers} from '../src/parse/dealers';
 import {parseRankings} from '../src/parse/rankings';
 import {parseGlossary} from '../src/parse/glossary';
+import {parseFactories} from '../src/parse/factories';
 import {MOVEMENT_TYPES, RANKING_TIERS, FORUMS} from '@rt/shared';
 
 const fixture = async (slug: string): Promise<string> =>
@@ -86,5 +87,27 @@ describe('glossary', async () => {
     const noted = terms.filter(t => t.note);
     expect(noted.length).toBeGreaterThan(0);
     for (const t of noted) expect(t.definition).not.toContain(t.note!);
+  });
+});
+
+describe('factories', async () => {
+  const guide = parseFactories(await fixture('factories'));
+
+  test('parses tiers in order', () => {
+    expect(guide.tiers.map(t => t.level)).toEqual(['high', 'mid', 'bottom']);
+    for (const t of guide.tiers) expect(t.priceRange).toContain('$');
+  });
+
+  test('parses factory profiles', () => {
+    expect(guide.factories.length).toBeGreaterThan(5);
+    const clean = guide.factories.find(f => f.code === 'CF');
+    expect(clean?.name).toBe('Clean');
+    expect(guide.factories.filter(f => f.raided).every(f => f.specialties.length === 0)).toBe(true);
+  });
+
+  test('parses supporting sections', () => {
+    expect(guide.communityGuides.length).toBeGreaterThan(0);
+    expect(guide.materials.length).toBeGreaterThan(0);
+    expect(guide.movements.length).toBeGreaterThan(0);
   });
 });
