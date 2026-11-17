@@ -1,3 +1,4 @@
+import {parseGuide} from '../src/parse/guide';
 import {expect, test, describe} from 'bun:test';
 import {parseDealers} from '../src/parse/dealers';
 import {parseRankings} from '../src/parse/rankings';
@@ -110,4 +111,18 @@ describe('factories', async () => {
     expect(guide.materials.length).toBeGreaterThan(0);
     expect(guide.movements.length).toBeGreaterThan(0);
   });
+});
+
+describe('guide', async () => {
+  const guide = parseGuide(await fixture('newbie-guide'));
+
+  test('parses numbered steps', () => {
+    expect(guide.title.length).toBeGreaterThan(0);
+    expect(guide.steps.map(s => s.step)).toEqual(guide.steps.map((_, i) => i + 1));
+    for (const s of guide.steps) {
+      expect(s.title.length).toBeGreaterThan(0);
+      expect(s.text).not.toContain(s.title);
+    }
+  });
+
 });
