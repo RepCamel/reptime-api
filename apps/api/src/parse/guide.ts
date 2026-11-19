@@ -1,5 +1,10 @@
 import type {Guide} from '@rt/shared';
-import {callout, load, must, text} from './html';
+import type {HTMLElement} from 'node-html-parser';
+import {callout, clean, load, must, text} from './html';
+
+function blocks(el: HTMLElement): string {
+  return el.structuredText.split('\n').map(clean).filter(Boolean).join('\n');
+}
 
 export function parseGuide(html: string): Guide {
   const root = load(html);
@@ -15,7 +20,7 @@ export function parseGuide(html: string): Guide {
     const callouts = card.querySelectorAll('.rt-cb').map(callout);
     card.querySelector('.rt-sn')?.remove();
     card.querySelector('h3')?.remove();
-    return {step, title, text: text(card), html: card.innerHTML.trim(), tips, callouts};
+    return {step, title, text: blocks(card), html: card.innerHTML.trim(), tips, callouts};
   });
   return {title: text(hero?.querySelector('h2')), intro: text(hero?.querySelector('p')), steps};
 }

@@ -125,4 +125,7 @@ describe('guide', async () => {
     }
   });
 
+  test('keeps block boundaries in text', () => {
+    expect(guide.steps.some(s => s.text.includes('\n'))).toBe(true);
+  });
 });
