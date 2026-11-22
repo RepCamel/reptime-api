@@ -1,10 +1,12 @@
 import {env} from '../config';
 import {TtlCache} from './cache';
-import {BadGatewayException, Injectable, Logger} from '@nestjs/common';
+import {BadGatewayException, Injectable, Logger, NotFoundException} from '@nestjs/common';
 import {PAGE_SLUGS, type PageSlug, type Source, type Sourced, type SourceStatus} from '@rt/shared';
-import {WordPressError, wpGet, type WpPage} from './wordpress.client';
+import {WordPressError, wpAll, wpGet, wpList, type WpList, type WpPage, type WpPost, type WpTerm} from './wordpress.client';
 
 type ParsedPage = {url: string; modifiedAt: string; data: unknown};
+
+export type Taxonomy = 'watch_model' | 'watch_factory';
 
 const iso = (gmt: string) => new Date(`${gmt}Z`).toISOString();
 
@@ -13,6 +15,8 @@ export class WordPressService {
   private log = new Logger(WordPressService.name);
   private onStale = (key: string, err: unknown) => this.log.warn(`Serving stale ${key}: ${err instanceof Error ? err.message : String(err)}`);
   private pages = new TtlCache<ParsedPage>(env.cacheTtlMs, this.onStale);
+  private terms = new TtlCache<WpTerm[]>(env.cacheTtlMs, this.onStale);
+  private posts = new TtlCache<WpList<WpPost>>(env.cacheTtlMs, this.onStale);
 
   async page<T>(slug: PageSlug, parse: (html: string) => T): Promise<Sourced<T>> {
     const hit = await this.guard(() =>
@@ -25,6 +29,29 @@ export class WordPressService {
     );
     const source: Source = {url: hit.value.url, modifiedAt: hit.value.modifiedAt, fetchedAt: hit.fetchedAt.toISOString(), stale: hit.stale};
     return {source, data: hit.value.data as T};
+  }
+
+  async taxonomy(taxonomy: Taxonomy): Promise<WpTerm[]> {
+    const hit = await this.guard(() =>
+      this.terms.get(taxonomy, async () => {
+        const terms = await wpAll<WpTerm>(taxonomy, {_fields: 'id,slug,name'});
+        return terms.map(t => ({id: t.id, slug: t.slug, name: t.name}));
+      }),
+    );
+    return hit.value;
+  }
+
+  async postList(params: Record<string, string | number | undefined>): Promise<WpList<WpPost>> {
+    const key = JSON.stringify(params);
+    const hit = await this.guard(() => this.posts.get(key, () => wpList<WpPost>('posts', params)));
+    return hit.value;
+  }
+
+  async post(slug: string): Promise<WpPost> {
+    const {items} = await this.postList({slug});
+    const post = items[0];
+    if (!post) throw new NotFoundException(`No post with slug "${slug}"`);
+    return post;
   }
 
   status(): SourceStatus[] {
