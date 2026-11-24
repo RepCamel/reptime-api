@@ -10,5 +10,6 @@ await bootstrapApi(AppModule, {
   appVersion: APP_VERSION,
   configure: app => {
     app.setGlobalPrefix('api');
+    app.set('etag', 'strong');
   },
 });
