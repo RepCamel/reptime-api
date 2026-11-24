@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "bun run --filter api dev",
     "start": "bun run --filter api start",
+    "fixtures": "bun run --filter api fixtures",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "eslint . && knip",
     "lint:fix": "eslint . --fix && knip --fix",

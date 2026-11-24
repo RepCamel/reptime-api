@@ -6,6 +6,7 @@
     "dev": "bun --watch src/main.ts",
     "start": "bun src/main.ts",
     "test": "bun test",
+    "fixtures": "bun src/fixtures.cli.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
