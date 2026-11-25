@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "bun run --filter api dev",
     "start": "bun run --filter api start",
-    "test": "bun run --filter api test",
+    "test": "bun run --filter '*' test",
     "dev:start": "pm2 start ecosystem.config.cjs --update-env && pm2 list",
     "dev:stop": "pm2 delete ecosystem.config.cjs",
     "dev:restart": "pm2 restart ecosystem.config.cjs --update-env",
