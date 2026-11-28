@@ -24,7 +24,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         project: null,
-        projectService: {allowDefaultProject: ['scripts/*.ts']},
+        projectService: {allowDefaultProject: ['scripts/*.ts', 'packages/sdk/tsup.config.ts']},
         tsconfigRootDir: import.meta.dirname,
       },
     },

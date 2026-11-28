@@ -17,7 +17,8 @@
     "fixtures": "bun run --filter api fixtures",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "eslint . && knip",
-    "lint:fix": "eslint . --fix && knip --fix"
+    "lint:fix": "eslint . --fix && knip --fix",
+    "sdk:build": "bun run --filter reptime-sdk build"
   },
   "devDependencies": {
     "eslint": "9",
