@@ -18,7 +18,8 @@
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "eslint . && knip",
     "lint:fix": "eslint . --fix && knip --fix",
-    "sdk:build": "bun run --filter reptime-sdk build"
+    "sdk:build": "bun run --filter reptime-sdk build",
+    "sdk:publish": "cd packages/sdk && bun publish"
   },
   "devDependencies": {
     "eslint": "9",
