@@ -4,7 +4,7 @@ A typed, read-only JSON API over [reptime.help](https://reptime.help). It covers
 
 reptime.help runs WordPress, and its `/wp-json` REST API is public. Each page's content is hand-written HTML (styled `rt-*` blocks, plus a JS data array for the rankings). This API fetches each page through `/wp-json/wp/v2/pages?slug=…`, parses it into structured data, and caches the result in memory. If a refresh fails, the last good copy is served and marked `stale: true`. There is no database.
 
-Built with Bun, NestJS + api-kit, zod and node-html-parser.
+Built with Bun, NestJS + api-kit, zod and node-html-parser. The repo also contains a TypeScript SDK, [`reptime-sdk`](packages/sdk/README.md).
 
 ## Develop
 
@@ -44,7 +44,24 @@ All routes are under `/api`. Page-backed routes return `{source, data}`, where `
 
 Invalid query values return `400` with zod field errors. If reptime.help is unreachable and nothing is cached, the API returns `502`.
 
-Request and response types, and the zod query schemas, live in `@rt/shared` (`packages/shared`).
+Request and response types live in `@rt/shared` (`packages/shared`). `models.ts` holds the plain types and `queries.ts` the zod query schemas.
+
+## SDK
+
+`packages/sdk` is the TypeScript client, published to npm as [`reptime-sdk`](packages/sdk/README.md). It bundles the shared model types into its own declarations, so it has no runtime dependencies.
+
+```sh
+bun run sdk:build      # packages/sdk/dist (ESM, CJS, .d.ts)
+```
+
+Releases are published from GitHub Actions (`.github/workflows/publish-sdk.yml`) using npm trusted publishing, so no npm token is stored anywhere:
+
+1. Bump `version` in `packages/sdk/package.json` and merge it to `main`.
+2. Tag that commit and push the tag: `git tag sdk-v0.1.1 && git push origin sdk-v0.1.1`.
+
+The workflow checks that the tag matches the version, then typechecks, tests, builds and packs the SDK. Packing uses `bun pm pack`, which resolves the `workspace:*` devDependency. It then publishes to npm with provenance.
+
+The first release has to be published from your machine with `bun run sdk:publish`, because trusted publishing is configured on an existing npm package. After that, add the trusted publisher on npmjs.com (package → Settings → Trusted Publisher → GitHub Actions: `RepCamel/reptime-api`, workflow `publish-sdk.yml`, environment `npm`).
 
 ## Configuration
 
