@@ -62,10 +62,29 @@ jobs:
         run: bun pm pack --destination "$RUNNER_TEMP"
 
       - name: Publish to npm with provenance
+        id: publish
         if: steps.version.outputs.publish == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish "$RUNNER_TEMP/reptime-sdk-${{ steps.version.outputs.version }}.tgz" --access public --provenance
+        run: npm publish "$RUNNER_TEMP/reptime-sdk-${{ steps.version.outputs.version }}.tgz" --access public --provenance --loglevel verbose
+
+      - name: Explain why npm rejected the login
+        if: failure() && steps.publish.outcome == 'failure'
+        run: |
+          id_token=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).value')
+          echo "::add-mask::${id_token}"
+          echo "GitHub identity sent to npm (must match the trusted publisher on npmjs.com):"
+          node -e '
+            const c = JSON.parse(Buffer.from(process.argv[1].split(".")[1], "base64url").toString());
+            for (const k of ["repository", "repository_owner", "workflow_ref", "job_workflow_ref", "environment", "ref"]) console.log(`  ${k}: ${c[k] ?? "(none)"}`);
+          ' "${id_token}"
+          status=$(curl -sS -o "$RUNNER_TEMP/exchange.json" -w '%{http_code}' -X POST -H "Authorization: Bearer ${id_token}" "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/reptime-sdk")
+          echo "npm token exchange: HTTP ${status}"
+          node -e '
+            let r; try { r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")) } catch { r = "(non-JSON response)" }
+            if (r && typeof r === "object") delete r.token;
+            console.log(r);
+          ' "$RUNNER_TEMP/exchange.json"
 
       - name: Tag the release
         if: steps.version.outputs.publish == 'true'
