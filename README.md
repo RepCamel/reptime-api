@@ -54,14 +54,14 @@ Request and response types live in `@rt/shared` (`packages/shared`). `models.ts`
 bun run sdk:build      # packages/sdk/dist (ESM, CJS, .d.ts)
 ```
 
-Releases are published from GitHub Actions (`.github/workflows/publish-sdk.yml`) using npm trusted publishing, so no npm token is stored anywhere:
+Releases are published by CI (`.github/workflows/ci.yml`). On every push to `main`, once lint, typecheck and tests pass, the `release-sdk` job checks whether the version in `packages/sdk/package.json` is already on npm. If it isn't, the job builds and packs the SDK, publishes it with provenance, and tags the commit `sdk-v<version>`. Packing uses `bun pm pack`, which resolves the `workspace:*` devDependency. To release, bump `version` and merge to `main`.
 
-1. Bump `version` in `packages/sdk/package.json` and merge it to `main`.
-2. Tag that commit and push the tag: `git tag sdk-v0.1.1 && git push origin sdk-v0.1.1`.
+Authentication comes from either:
 
-The workflow checks that the tag matches the version, then typechecks, tests, builds and packs the SDK. Packing uses `bun pm pack`, which resolves the `workspace:*` devDependency. It then publishes to npm with provenance.
+- an `NPM_TOKEN` secret (an npm automation or granular token with publish rights), which the very first release needs because the package doesn't exist on npm yet; or
+- npm trusted publishing, once the package exists. On npmjs.com: `reptime-sdk` → Settings → Trusted Publisher → GitHub Actions, with repo `RepCamel/reptime-api`, workflow `ci.yml` and environment `npm`. After that the `NPM_TOKEN` secret can be deleted.
 
-The first release has to be published from your machine with `bun run sdk:publish`, because trusted publishing is configured on an existing npm package. After that, add the trusted publisher on npmjs.com (package → Settings → Trusted Publisher → GitHub Actions: `RepCamel/reptime-api`, workflow `publish-sdk.yml`, environment `npm`).
+`bun run sdk:publish` publishes from your machine instead.
 
 ## Configuration
 
