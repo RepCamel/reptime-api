@@ -1,2 +1,2 @@
 export * from './types';
-export {ReptimeClient, ReptimeError, type ReptimeClientOptions, type RequestOptions} from './client';
+export {ENV_VAR, ReptimeClient, ReptimeError, type ReptimeClientOptions, type RequestOptions} from './client';

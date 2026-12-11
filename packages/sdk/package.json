@@ -1,6 +1,6 @@
 {
   "name": "reptime-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Typed TypeScript client for the reptime-api: trusted dealers, factory rankings, glossary, factory guide, buying guide and posts from reptime.help.",
   "keywords": [
     "reptime",
@@ -20,11 +20,21 @@
     "url": "https://github.com/RepCamel/reptime-api/issues"
   },
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/node.cjs",
+  "module": "./dist/node.js",
+  "types": "./dist/node.d.ts",
   "exports": {
     ".": {
+      "node": {
+        "import": {
+          "types": "./dist/node.d.ts",
+          "default": "./dist/node.js"
+        },
+        "require": {
+          "types": "./dist/node.d.cts",
+          "default": "./dist/node.cjs"
+        }
+      },
       "import": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
@@ -38,7 +48,10 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/node.js",
+    "./dist/node.cjs"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -57,5 +70,12 @@
     "tsup": "^8.5.0",
     "typescript": "^5.7.3",
     "zod": "^3.24.1"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  },
+  "browser": {
+    "./dist/node.js": "./dist/index.js",
+    "./dist/node.cjs": "./dist/index.cjs"
   }
 }

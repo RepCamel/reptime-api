@@ -1,6 +1,7 @@
 import type {z} from 'zod';
 import {describe, expect, test} from 'bun:test';
 import {ReptimeClient, ReptimeError} from '../src';
+import {resolveBaseUrl, setEnvReader} from '../src/client';
 import type {DealerQuery, GlossaryQuery, PostQuery, RankingQuery} from '@rt/shared';
 import type {DealerFilters, GlossaryFilters, PostFilters, RankingFilters} from '../src';
 
@@ -57,7 +58,19 @@ describe('ReptimeClient', () => {
     expect(client.rankings.list()).rejects.toThrow('Invalid query (tier: Invalid enum value)');
   });
 
-  test('requires a baseUrl', () => {
-    expect(() => new ReptimeClient({baseUrl: ''})).toThrow(TypeError);
+  test('needs a URL from baseUrl or REPTIME_SDK_URL', () => {
+    setEnvReader(() => undefined);
+    expect(() => new ReptimeClient()).toThrow('set REPTIME_SDK_URL');
+    setEnvReader(() => 'https://env.example.com');
+    expect(() => new ReptimeClient()).not.toThrow();
+  });
+
+  test('treats a bare domain as the api root', () => {
+    expect(resolveBaseUrl('https://reptime.example.com')).toBe('https://reptime.example.com/api');
+    expect(resolveBaseUrl('https://reptime.example.com/')).toBe('https://reptime.example.com/api');
+    expect(resolveBaseUrl(' http://127.0.0.1:3200 ')).toBe('http://127.0.0.1:3200/api');
+    expect(resolveBaseUrl('https://reptime.example.com/api/')).toBe('https://reptime.example.com/api');
+    expect(resolveBaseUrl('https://example.com/reptime/api')).toBe('https://example.com/reptime/api');
+    expect(() => resolveBaseUrl('reptime.example.com')).toThrow('Invalid reptime-api URL');
   });
 });

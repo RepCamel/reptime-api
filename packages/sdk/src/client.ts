@@ -22,8 +22,29 @@ import type {
 
 type Query = Record<string, string | number | boolean | undefined>;
 
+export const ENV_VAR = 'REPTIME_SDK_URL';
+
+type EnvReader = (name: string) => string | undefined;
+
+let readEnv: EnvReader = name => (globalThis as {process?: {env?: Record<string, string | undefined>}}).process?.env?.[name];
+
+export function setEnvReader(reader: EnvReader): void {
+  readEnv = reader;
+}
+
+export function resolveBaseUrl(raw: string): string {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    throw new TypeError(`Invalid reptime-api URL "${raw}". Expected something like https://reptime.example.com`);
+  }
+  const path = url.pathname.replace(/\/+$/, '');
+  return `${url.origin}${path || '/api'}`;
+}
+
 export type ReptimeClientOptions = {
-  baseUrl: string;
+  baseUrl?: string;
   fetch?: typeof fetch;
   headers?: Record<string, string>;
   timeoutMs?: number;
@@ -62,9 +83,10 @@ export class ReptimeClient {
   private baseUrl: string;
   private fetchImpl: typeof fetch;
 
-  constructor(private options: ReptimeClientOptions) {
-    if (!options?.baseUrl) throw new TypeError('ReptimeClient needs a baseUrl, e.g. "https://api.example.com/api"');
-    this.baseUrl = options.baseUrl.replace(/\/+$/, '');
+  constructor(private options: ReptimeClientOptions = {}) {
+    const raw = options.baseUrl || readEnv(ENV_VAR);
+    if (!raw) throw new TypeError(`No reptime-api URL: set ${ENV_VAR} (for example in .env) or pass baseUrl`);
+    this.baseUrl = resolveBaseUrl(raw);
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
   }
 
